@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Braidsz By Slym · Deal or No Deal</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter",
+          sans-serif;
+        background: radial-gradient(circle at top, #fdf2f8, #f9a8d4 40%, #f973b3);
+        color: #111827;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1.5rem;
+      }
+
+      .app {
+        max-width: 1100px;
+        width: 100%;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 240, 250, 0.96),
+          rgba(255, 247, 253, 0.98)
+        );
+        border-radius: 1.5rem;
+        padding: 1.75rem;
+        box-shadow: 0 24px 70px rgba(190, 24, 93, 0.35);
+        border: 1px solid rgba(248, 187, 208, 0.9);
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.3fr);
+        gap: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        margin-bottom: 0.4rem;
+        color: #831843;
+      }
+
+      .cases-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .case {
+        background: linear-gradient(145deg, #fb7185, #ec4899);
+        color: #fdf2f8;
+        border-radius: 0.9rem;
+        padding: 0.7rem 0.4rem;
+        text-align: center;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+        border: 1px solid rgba(190, 24, 93, 0.6);
+        font-size: 0.9rem;
+        position: relative;
+        transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.12s;
+      }
+
+      .case:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(236, 72, 153, 0.5);
+      }
+
+      .case.opened {
+        background: #fee2e2;
+        color: #9f1239;
+        box-shadow: none;
+        cursor: default;
+        opacity: 0.55;
+      }
+
+      .case.player-case {
+        outline: 2px solid #38bdf8;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.7),
+          0 12px 28px rgba(59, 130, 246, 0.45);
+      }
+
+      .case-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+
+      .case-number {
+        font-size: 1.2rem;
+        margin-top: 0.1rem;
+      }
+
+      .side-panel {
+        background: radial-gradient(circle at top, #fdf2f8, #fee2e2);
+        border-radius: 1.2rem;
+        padding: 1rem;
+        border: 1px solid rgba(251, 207, 232, 0.9);
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .amounts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.3rem;
+        font-size: 0.8rem;
+      }
+
+      .amount-pill {
+        border-radius: 999px;
+        padding: 0.25rem 0.6rem;
+        text-align: center;
+        background: #fdf2f8;
+        border: 1px solid #f9a8d4;
+        color: #9f1239;
+      }
+
+      .amount-pill.eliminated {
+        background: #fee2e2;
+        color: #f97373;
+        text-decoration: line-through;
+      }
+
+      .panel-section-title {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #be185d;
+      }
+
+      .message-box {
+        background: #fdf2f8;
+        border-radius: 0.9rem;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid #f9a8d4;
+        font-size: 0.85rem;
+        min-height: 3.2rem;
+      }
+
+      .message-main {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #831843;
+      }
+
+      .message-sub {
+        font-size: 0.78rem;
+        color: #9f1239;
+      }
+
+      .bank-offer {
+        background: linear-gradient(135deg, #fce7f3, #fee2e2);
+        border-radius: 0.9rem;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid #f9a8d4;
+        font-size: 0.85rem;
+      }
+
+      .offer-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #15803d;
+        margin-bottom: 0.2rem;
+      }
+
+      .offer-label {
+        font-size: 0.78rem;
+        color: #9f1239;
+        margin-bottom: 0.5rem;
+      }
+
+      .offer-buttons {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .btn {
+        flex: 1;
+        padding: 0.45rem 0.4rem;
+        border-radius: 999px;
+        border: none;
+        font-size: 0.78rem;
+        cursor: pointer;
+        font-weight: 600;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .btn-deal {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
+      }
+
+      .btn-nodeal {
+        background: linear-gradient(135deg, #f97373, #b91c1c);
+        color: white;
+        box-shadow: 0 8px 20px rgba(248, 113, 113, 0.4);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .summary {
+        font-size: 0.8rem;
+        color: #9f1239;
+      }
+
+      .summary strong {
+        color: #831843;
+      }
+
+      .book-btn {
+        margin-top: 0.75rem;
+        width: 100%;
+        padding: 0.55rem 0.8rem;
+        border-radius: 999px;
+        border: none;
+        font-size: 0.8rem;
+        cursor: pointer;
+        font-weight: 600;
+        background: linear-gradient(135deg, #ec4899, #be185d);
+        color: #fdf2f8;
+        box-shadow: 0 8px 20px rgba(236, 72, 153, 0.5);
+      }
+
+      .player-input {
+        width: 100%;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.75rem;
+        border: 1px solid #f9a8d4;
+        background: #fff7fb;
+        font-size: 0.8rem;
+        outline: none;
+      }
+
+      .player-input::placeholder {
+        color: #9f123980;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div>
+        <!-- Brand badge -->
+        <div
+          style="
+            background: #ffe0ec;
+            color: #b91c57;
+            padding: 0.35rem 0.9rem;
+            display: inline-block;
+            border-radius: 999px;
+            border: 1px solid #f9a8d4;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            letter-spacing: 1px;
+          "
+        >
+          Braidsz By Slym • Promo Game
+        </div>
+
+        <h1>Braidsz Deal or No Deal 💼💖</h1>
+        <p
+          style="
+            font-size: 0.85rem;
+            color: #b91c57;
+            margin-top: -0.3rem;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+          "
+        >
+          Braidsz By Slym ✨
+        </p>
+
+        <!-- Instructions box -->
+        <div
+          style="
+            background: #ffe4ef;
+            border: 1px solid #f9a8d4;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.82rem;
+            color: #7a1b46;
+            line-height: 1.35;
+          "
+        >
+          <strong>How this game works 💕:</strong><br />
+          • Each case has a hidden braid deal or discount.<br />
+          • When the bank makes an offer, it represents a
+          <strong>discount amount</strong> you can take now instead of what’s
+          in your case.<br />
+          • If you choose <strong>Deal</strong>, your game ends and you keep
+          that discount.<br />
+          • If you choose <strong>No Deal</strong>, continue opening cases for a
+          chance at a higher discount.<br /><br />
+
+          <strong>Booking rules:</strong><br />
+          • Screenshot your final result (Deal or your case prize).<br />
+          • You have <strong>48 hours</strong> to book your appointment to use
+          your discount.<br />
+          • Add your discount in the booking notes or DM your screenshot to
+          @braidszbyslym 💕<br />
+        </div>
+
+        <div id="casesGrid" class="cases-grid"></div>
+      </div>
+
+      <aside class="side-panel">
+        <section>
+          <div class="panel-section-title">Prizes</div>
+          <div id="amountsList" class="amounts"></div>
+        </section>
+
+        <!-- Player info for email -->
+        <section>
+          <div class="panel-section-title" style="margin-bottom: 0.3rem">
+            Player info
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 0.4rem;
+              font-size: 0.8rem;
+            "
+          >
+            <input
+              id="playerNameInput"
+              class="player-input"
+              type="text"
+              placeholder="Your name (optional)"
+            />
+            <input
+              id="playerInstagramInput"
+              class="player-input"
+              type="text"
+              placeholder="Instagram @handle (optional)"
+            />
+            <p
+              style="
+                font-size: 0.75rem;
+                color: #9f1239;
+                margin-top: 0.1rem;
+              "
+            >
+              Adding your name & IG helps Slym match your prize to your booking 🩷
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel-section-title" style="margin-bottom: 0.3rem">
+            Game status
+          </div>
+          <div class="message-box">
+            <div id="messageMain" class="message-main"></div>
+            <div id="messageSub" class="message-sub"></div>
+          </div>
+        </section>
+
+        <section id="bankSection" style="display: none">
+          <div class="panel-section-title" style="margin-bottom: 0.35rem">
+            Braidsz Bank Offer
+          </div>
+          <div class="bank-offer">
+            <div id="offerValue" class="offer-value"></div>
+            <div id="offerLabel" class="offer-label"></div>
+            <div class="offer-buttons">
+              <button id="dealButton" class="btn btn-deal">Deal</button>
+              <button id="noDealButton" class="btn btn-nodeal">No deal</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="summary">
+          <p id="summaryText"></p>
+        </section>
+
+        <!-- Book now button -->
+        <button class="book-btn" onclick="handleBookNow()">
+          Book Now with Braidsz ✨
+        </button>
+
+        <p
+          style="
+            margin-top: 0.4rem;
+            font-size: 0.78rem;
+            text-align: center;
+            color: #b91c57;
+          "
+        >
+          © Braidsz By Slym — All deals must be booked within 48 hours 💕
+        </p>
+      </aside>
+    </div>
+
+    <!-- EmailJS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <script>
+      // 🔗 Your booking link
+      const BOOKING_LINK = "https://braidszbyslym.as.me";
+
+      // ✉️ EmailJS settings (using the same ones you shared)
+      const EMAIL_SERVICE_ID = "service_yypcbob";
+      const EMAIL_TEMPLATE_ID = "template_u7p80xi";
+      const EMAIL_PUBLIC_KEY = "ZQ7Enr_EGeQE6cnfz";
+
+      // Initialize EmailJS
+      if (typeof emailjs !== "undefined") {
+        emailjs.init(EMAIL_PUBLIC_KEY);
+      }
+
+      // 🌸 REAL BRAIDSZ PRIZES (14 cases)
+      const PRIZES = [
+        // 💎 TOP-VALUE (2 cases)
+        {
+          label: "$50 OFF any style",
+          value: 50,
+        },
+        {
+          label: "FREE boho hair upgrade (human hair included)",
+          value: 120,
+        },
+
+        // 💖 MID-VALUE (updated)
+        {
+          label: "$25 OFF",
+          value: 25,
+        },
+        {
+          label: "$20 OFF",
+          value: 20,
+        },
+        {
+          label: "Free length upgrade",
+          value: 40,
+        },
+        {
+          label: "$30 OFF",
+          value: 30,
+        },
+        {
+          label: "$30 OFF",
+          value: 30,
+        },
+        {
+          label: "$15 OFF next appointment",
+          value: 15,
+        },
+
+        // 💗 LOW-VALUE + FUN/TRICK (6 cases)
+        {
+          label: "$10 OFF",
+          value: 10,
+        },
+        {
+          label: "$5 OFF",
+          value: 5,
+        },
+
+        // 🎭 TRICK CASE
+        {
+          label: "Try again – no prize this time",
+          value: 1,
+        },
+
+        // ⭐ Replacement for mini aftercare kit
+        {
+          label: "$30 OFF Boho Styles",
+          value: 30,
+        },
+
+        {
+          label: "Boho ends 50% OFF",
+          value: 35,
+        },
+
+        // 🎭 SECOND TRICK CASE
+        {
+          label: "Banker's prank – no prize 😭",
+          value: 2,
+        },
+      ];
+
+      // How many cases to open before each bank offer
+      const ROUNDS = [3, 3, 3, 2, 1, 1];
+
+      let cases = [];
+      let playerCaseId = null;
+      let openedCases = new Set();
+      let eliminatedValues = new Set();
+      let currentRound = 0;
+      let openedThisRound = 0;
+      let gamePhase = "pick"; // "pick" | "playing" | "bank" | "ended"
+      let lastBankOffer = null;
+
+      const casesGridEl = document.getElementById("casesGrid");
+      const amountsListEl = document.getElementById("amountsList");
+      const messageMainEl = document.getElementById("messageMain");
+      const messageSubEl = document.getElementById("messageSub");
+      const bankSectionEl = document.getElementById("bankSection");
+      const offerValueEl = document.getElementById("offerValue");
+      const offerLabelEl = document.getElementById("offerLabel");
+      const dealButtonEl = document.getElementById("dealButton");
+      const noDealButtonEl = document.getElementById("noDealButton");
+      const summaryTextEl = document.getElementById("summaryText");
+
+      // Open booking link
+      function handleBookNow() {
+        window.open(BOOKING_LINK, "_blank", "noopener,noreferrer");
+      }
+
+      function shuffle(array) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function initGame() {
+        const shuffled = shuffle(PRIZES);
+        cases = shuffled.map((prize, index) => ({
+          id: index + 1,
+          prize,
+        }));
+        playerCaseId = null;
+        openedCases.clear();
+        eliminatedValues.clear();
+        currentRound = 0;
+        openedThisRound = 0;
+        gamePhase = "pick";
+        lastBankOffer = null;
+        bankSectionEl.style.display = "none";
+        summaryTextEl.textContent = "";
+        renderUI();
+        setMessage(
+          "Pick your briefcase.",
+          "Click one briefcase to keep as your own."
+        );
+      }
+
+      function renderUI() {
+        renderCases();
+        renderAmounts();
+      }
+
+      function renderCases() {
+        casesGridEl.innerHTML = "";
+        cases.forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "case";
+          if (openedCases.has(c.id)) {
+            div.classList.add("opened");
+          }
+          if (c.id === playerCaseId) {
+            div.classList.add("player-case");
+          }
+          div.dataset.caseId = String(c.id);
+
+          const label = document.createElement("div");
+          label.className = "case-label";
+          label.textContent = c.id === playerCaseId ? "Your case" : "Case";
+
+          const num = document.createElement("div");
+          num.className = "case-number";
+          num.textContent = c.id;
+
+          div.appendChild(label);
+          div.appendChild(num);
+
+          div.addEventListener("click", () => handleCaseClick(c.id));
+          casesGridEl.appendChild(div);
+        });
+      }
+
+      function renderAmounts() {
+        amountsListEl.innerHTML = "";
+        PRIZES.forEach((prize) => {
+          const pill = document.createElement("div");
+          pill.className = "amount-pill";
+          if (eliminatedValues.has(prize.value)) {
+            pill.classList.add("eliminated");
+          }
+          pill.textContent = prize.label;
+          amountsListEl.appendChild(pill);
+        });
+      }
+
+      function setMessage(main, sub = "") {
+        messageMainEl.textContent = main;
+        messageSubEl.textContent = sub;
+      }
+
+      function handleCaseClick(id) {
+        if (gamePhase === "ended" || gamePhase === "bank") return;
+
+        if (gamePhase === "pick") {
+          playerCaseId = id;
+          setMessage(
+            "Now open other cases.",
+            "Click a case to reveal its prize. The Braidsz bank will call after a few cases..."
+          );
+          gamePhase = "playing";
+          renderUI();
+          return;
+        }
+
+        if (gamePhase === "playing") {
+          if (id === playerCaseId) {
+            setMessage(
+              "You can't open your own case.",
+              "Open other cases first."
+            );
+            return;
+          }
+          if (openedCases.has(id)) return;
+
+          openCase(id);
+        }
+      }
+
+      function openCase(id) {
+        const c = cases.find((x) => x.id === id);
+        if (!c) return;
+
+        openedCases.add(id);
+        eliminatedValues.add(c.prize.value);
+        renderUI();
+
+        setMessage(`Case ${id} had: ${c.prize.label}.`, "Keep going...");
+
+        openedThisRound++;
+
+        const totalCases = cases.length;
+        const remainingClosed =
+          totalCases - openedCases.size - (playerCaseId ? 1 : 0);
+
+        const roundLimit = ROUNDS[currentRound] ?? 1;
+
+        if (remainingClosed <= 1) {
+          triggerFinal();
+          return;
+        }
+
+        if (openedThisRound >= roundLimit) {
+          triggerBankOffer();
+        }
+      }
+
+      function getRemainingValues() {
+        return cases
+          .filter((c) => !openedCases.has(c.id) && c.id !== playerCaseId)
+          .map((c) => c.prize.value)
+          .concat(
+            playerCaseId
+              ? [cases.find((c) => c.id === playerCaseId).prize.value]
+              : []
+          );
+      }
+
+      function triggerBankOffer() {
+        const remaining = getRemainingValues();
+        if (remaining.length === 0) return;
+
+        const avg =
+          remaining.reduce((sum, v) => sum + v, 0) / remaining.length;
+        const riskFactor = 0.55 + currentRound * 0.08;
+        const offerRaw = avg * riskFactor;
+        const offer = Math.round(offerRaw / 5) * 5;
+
+        lastBankOffer = offer;
+        gamePhase = "bank";
+        bankSectionEl.style.display = "block";
+        // show discount clearly as "OFF"
+        offerValueEl.textContent = "$" + offer.toLocaleString() + " OFF";
+        offerLabelEl.textContent =
+          "The Braidsz bank is offering you this discount amount toward your service instead of whatever is in your case.";
+
+        setMessage(
+          "The Braidsz bank has made an offer.",
+          "Deal to lock in the discount, or No Deal to keep opening cases."
+        );
+
+        dealButtonEl.disabled = false;
+        noDealButtonEl.disabled = false;
+
+        openedThisRound = 0;
+
+        dealButtonEl.onclick = () => acceptDeal();
+        noDealButtonEl.onclick = () => rejectDeal();
+      }
+
+      // Email helper: send result when game ends
+      function sendResultEmail({ outcomeType, prizeLabel, bankOffer }) {
+        if (typeof emailjs === "undefined") return;
+
+        const nameInput = document.getElementById("playerNameInput");
+        const igInput = document.getElementById("playerInstagramInput");
+
+        const playerName = nameInput ? nameInput.value.trim() : "";
+        const playerIG = igInput ? igInput.value.trim() : "";
+
+        emailjs
+          .send(EMAIL_SERVICE_ID, EMAIL_TEMPLATE_ID, {
+            to_email: "braidszbyslym@gmail.com",
+            user_name: playerName || "(not provided)",
+            instagram: playerIG || "(not provided)",
+            outcome_type: outcomeType,
+            prize_label: prizeLabel || "(unknown)",
+            bank_offer: bankOffer
+              ? `$${bankOffer.toLocaleString()} OFF`
+              : "N/A",
+            timestamp: new Date().toLocaleString(),
+          })
+          .catch((err) => {
+            console.error("EmailJS error", err);
+          });
+      }
+
+      function acceptDeal() {
+        if (gamePhase !== "bank" || lastBankOffer == null) return;
+        gamePhase = "ended";
+        dealButtonEl.disabled = true;
+        noDealButtonEl.disabled = true;
+
+        const playerCase = cases.find((c) => c.id === playerCaseId);
+        const realPrize = playerCase ? playerCase.prize : null;
+
+        const realText = realPrize
+          ? `${realPrize.label} (≈ $${realPrize.value.toLocaleString()} value)`
+          : "unknown";
+
+        setMessage(
+          "Deal taken!",
+          `You accepted a discount worth about $${lastBankOffer.toLocaleString()} OFF. Your case actually had ${realText}.`
+        );
+
+        summaryTextEl.innerHTML =
+          `<strong>Result:</strong> You walked away with about $${lastBankOffer.toLocaleString()} OFF, while your case contained ${realText}. Screenshot this screen and book within 48 hours with Braidsz By Slym.`;
+
+        // ✉️ Send email for Deal outcome
+        sendResultEmail({
+          outcomeType: "Deal taken",
+          prizeLabel: realPrize ? realPrize.label : "Unknown",
+          bankOffer: lastBankOffer,
+        });
+
+        cases.forEach((c) => {
+          if (!openedCases.has(c.id)) {
+            openedCases.add(c.id);
+            eliminatedValues.add(c.prize.value);
+          }
+        });
+        renderUI();
+      }
+
+      function rejectDeal() {
+        if (gamePhase !== "bank") return;
+        gamePhase = "playing";
+        bankSectionEl.style.display = "none";
+        lastBankOffer = null;
+
+        currentRound++;
+        const nextRoundLimit = ROUNDS[currentRound] ?? 1;
+
+        setMessage(
+          "No deal!",
+          `Open ${nextRoundLimit} more case${
+            nextRoundLimit > 1 ? "s" : ""
+          } before the next offer.`
+        );
+      }
+
+      function triggerFinal() {
+        const remaining = cases.filter(
+          (c) => !openedCases.has(c.id) && c.id !== playerCaseId
+        );
+        const playerCase = cases.find((c) => c.id === playerCaseId);
+
+        gamePhase = "ended";
+        bankSectionEl.style.display = "none";
+
+        if (remaining.length === 1 && playerCase) {
+          const other = remaining[0];
+          setMessage(
+            "Final two cases!",
+            `Your case has: ${playerCase.prize.label} · The last case has: ${other.prize.label}.`
+          );
+          summaryTextEl.innerHTML =
+            `<strong>Final outcome:</strong> Your case: ${playerCase.prize.label} · Other case: ${other.prize.label}. Screenshot your prize and book within 48 hours with Braidsz By Slym.`;
+
+          // ✉️ Email final outcome (no deal, final comparison)
+          sendResultEmail({
+            outcomeType: "Final case comparison",
+            prizeLabel: playerCase.prize.label,
+            bankOffer: null,
+          });
+        } else if (playerCase) {
+          setMessage(
+            "Only your case remains.",
+            `Your case contains: ${playerCase.prize.label}.`
+          );
+          summaryTextEl.innerHTML =
+            `<strong>Final outcome:</strong> Your case: ${playerCase.prize.label}. Screenshot your prize and book within 48 hours with Braidsz By Slym.`;
+
+          sendResultEmail({
+            outcomeType: "Final case only",
+            prizeLabel: playerCase.prize.label,
+            bankOffer: null,
+          });
+        }
+
+        cases.forEach((c) => {
+          if (!openedCases.has(c.id)) {
+            openedCases.add(c.id);
+            eliminatedValues.add(c.prize.value);
+          }
+        });
+        renderUI();
+      }
+
+      // Start game
+      initGame();
+    </script>
+  </body>
+</html>
+
